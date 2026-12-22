@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Captain Medallion 3D comic book</title>
+<meta name="claude:search" content="A 3D comic book portfolio for a data and AI engineer. Visitors turn real 3D pages through a superhero comic: a cover, an origin story, eight two-page mission spreads where original heroes beat data villains, powers, and a contact page. Includes a plain résumé view. Also known as a flipbook portfolio or page-turning comic portfolio.">
+<meta name="description" content="Rakesh Kandibanda, AI/ML & Data Engineer. A page-turning 3D comic book portfolio of data engineering, AI and machine learning projects.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--paper:#fffdf6;--ink:#121212;--red:#e63b2e;--blue:#1f5fd1;--yel:#ffd23f;--sky:#7fd3ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:700 15px/1.45 "Comic Neue","Comic Sans MS",system-ui,sans-serif;background:#1b2350;background-image:radial-gradient(#ffffff14 1.5px,transparent 1.8px),radial-gradient(circle at 50% 40%,#2f3f8f,#141a3a 70%);background-size:14px 14px,100% 100%;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Bangers","Impact",sans-serif;font-weight:400;letter-spacing:1px;line-height:1;margin:0}
+button{font:700 15px/1.2 "Comic Neue",system-ui,sans-serif;cursor:pointer;min-height:44px}
+:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
+[hidden]{display:none!important}
+.dots{background-image:radial-gradient(#0002 1.2px,transparent 1.4px);background-size:8px 8px}
+#app{min-height:100%;width:100%;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;color:#fff}
+.top h1{font-size:clamp(18px,5vw,22px);white-space:nowrap;color:var(--yel);-webkit-text-stroke:1px #000;text-shadow:2px 2px 0 #000}
+.top button,.ctr button{white-space:nowrap;background:#fff;border:3px solid #000;padding:0 14px;box-shadow:3px 3px 0 var(--red)}
+.ctr{display:flex;align-items:center;gap:8px;padding:12px 8px;color:#fff;flex-wrap:nowrap;justify-content:center}
+.ctr button[disabled]{opacity:.4;cursor:default}
+#count{min-width:6.5em;white-space:nowrap;text-align:center;font-family:Bangers;font-size:20px;letter-spacing:1px}
+#stage{position:relative;perspective:2600px;margin:4px auto 0;flex:none}
+#stage.one{overflow:hidden}
+#wrap{position:absolute;left:50%;top:0;width:880px;height:640px;margin-left:-440px;transform-origin:50% 0;transition:transform .7s cubic-bezier(.3,1.2,.5,1)}
+#book{position:absolute;inset:0;perspective:2200px}
+.leaf{position:absolute;left:440px;top:0;width:440px;height:640px;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.45,.05,.3,1)}
+.leaf.flipped{transform:rotateY(-180deg)}
+.face{position:absolute;inset:0;background:var(--paper);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border:2px solid #000}
+.face.front{border-radius:0 8px 8px 0;box-shadow:inset 22px 0 26px -18px #0006}
+.face.back{transform:rotateY(180deg);border-radius:8px 0 0 8px;box-shadow:inset -22px 0 26px -18px #0006}
+.face .in{position:absolute;inset:0;padding:20px 22px 34px;overflow:auto;display:flex;flex-direction:column;gap:12px;cursor:pointer}
+.pg{position:absolute;bottom:8px;font-family:Bangers;font-size:16px;color:#777}
+.front .pg{right:16px}.back .pg{left:16px}
+.edge{position:absolute;top:4px;height:632px;background:repeating-linear-gradient(90deg,#f3eee0 0 1px,#cfc8b4 1px 2px);border:1px solid #000;transition:width .9s}
+.edge.r{left:calc(100% - 2px);border-radius:0 6px 6px 0}.edge.l{right:calc(100% - 2px);border-radius:6px 0 0 6px}
+.hint{color:#cfd6ff;font-weight:400;font-size:13px;text-align:center;padding:0 12px 10px}
+@media (prefers-reduced-motion:reduce){.leaf,#wrap,.edge{transition:none!important}*{animation:none!important}}
+
+/* page parts */
+.band{margin:-20px -22px 0;padding:10px 22px;border-bottom:3px solid #000;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--c,var(--yel))}
+.band h2{font-size:26px;color:#fff;-webkit-text-stroke:1.2px #000;text-shadow:2px 2px 0 #000}
+.band span{font-size:12px;background:#fff;border:2px solid #000;padding:1px 8px;white-space:nowrap}
+.ttl{font-size:40px;color:var(--blue);-webkit-text-stroke:1.3px #000;text-shadow:3px 3px 0 var(--yel)}
+.say{position:relative;background:#fff;border:3px solid #000;border-radius:18px;padding:9px 13px;margin:0 0 12px;font-weight:400}
+.say::after{content:"";position:absolute;left:26px;bottom:-15px;border:8px solid transparent;border-top:15px solid #000}
+.panel{border:3px solid #000;background:#fff;display:flex;flex-direction:column}
+.cap{background:var(--yel);border-bottom:3px solid #000;padding:4px 10px;font-size:13px}
+.art{display:grid;place-items:center;padding:12px;font-family:Bangers;font-size:38px;line-height:.95;text-align:center;color:var(--red);-webkit-text-stroke:1.3px #000}
+.panel p{margin:0;padding:8px 10px;border-top:3px solid #000;font-weight:400;font-size:14px}
+.av{background:repeating-conic-gradient(#ffd23f 0 10deg,#fff3b0 10deg 20deg);border:3px solid #000;border-radius:50%;aspect-ratio:1;display:grid;place-items:end center;overflow:hidden}
+.av svg{width:88%;display:block}
+.stats{margin:0;border:3px solid #000;background:#fff}
+.stats div{display:flex;justify-content:space-between;gap:10px;padding:4px 10px;border-top:2px dashed #0003;font-size:14px}
+.stats div:first-child{border-top:0}
+.stats dt{font-weight:400}.stats dd{margin:0;font-family:Bangers;font-size:20px;letter-spacing:1px;text-align:right}
+.stamp{align-self:flex-start;font-family:Bangers;font-size:28px;letter-spacing:1px;color:var(--red);border:3px solid var(--red);padding:2px 10px;transform:rotate(-3deg);margin:2px 0}
+.tools{display:flex;flex-wrap:wrap;gap:5px}
+.tools span{font-size:12px;border:2px solid #000;padding:1px 7px;background:var(--yel)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns a,.btns button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:3px solid #000;background:#fff;color:#000;text-decoration:none;font-weight:700;font-size:14px;box-shadow:3px 3px 0 #000}
+.btns .go{background:var(--red);color:#fff}
+p{margin:0}
+.body p{font-weight:400;margin:0 0 8px}
+.turn{margin-top:auto;align-self:flex-end;font-family:Bangers;font-size:18px;letter-spacing:1px;color:var(--red)}
+</style>
+<style>
+#cvp{background:#fff;color:#1c1417;min-height:100vh;padding:32px max(20px,8vw) 64px;font:400 17px/1.55 system-ui,sans-serif}
+#cvp>div{max-width:780px;margin:auto}
+#cvp h1{font:700 clamp(32px,6vw,44px)/1.1 system-ui,sans-serif;margin-top:24px;letter-spacing:0}
+#cvp h2{font:700 22px/1.2 system-ui,sans-serif;margin:34px 0 8px;color:#1f3a5f;letter-spacing:0}
+#cvp h3{font:700 17px/1.3 system-ui,sans-serif;margin:16px 0 2px;letter-spacing:0}
+#cvp .meta{color:#5f5a5d;font-size:15px;margin:0}
+#cvp .btn{box-shadow:none}
+#cvp ul{padding-left:20px;margin:6px 0}#cvp li{margin:5px 0}
+#cvp dl{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:6px 16px;margin:0}
+#cvp dt{font-weight:700}#cvp dd{margin:0}
+@media(max-width:560px){#cvp dl{grid-template-columns:minmax(0,1fr)}#cvp dd{margin-bottom:8px}}
+</style>
+</head><body>
+<div id="app">
+<header class="top"><h1>Captain Medallion #1</h1><button id="plain">Normal version</button></header>
+<div id="stage" aria-roledescription="comic book"><div id="wrap"><div class="edge l" id="el"></div><div class="edge r" id="er"></div><div id="book"></div></div></div>
+<nav class="ctr" aria-label="Turn pages"><button id="prev" aria-label="Previous page">◀ Back</button><span id="count" aria-live="polite"></span><button id="next" aria-label="Next page">Turn ▶</button></nav>
+<p class="hint">Tap a page, swipe, or use the arrow keys to turn.</p>
+</div>
+<main id="cvp" hidden><div>
+<button class="btn" id="back">Back to the comic book</button>
+<h1>Rakesh Kandibanda</h1>
+<p>AI/ML &amp; Data Engineer · Arlington, TX<br><a href="mailto:rakeshkandibanda55@gmail.com">rakeshkandibanda55@gmail.com</a> · <a href="https://www.linkedin.com/in/rakeshkandibanda" target="_blank" rel="noopener">LinkedIn</a></p>
+<p>Data and AI/ML engineer who builds production data platforms and AI-powered product features end to end. Architected an Azure Databricks medallion lakehouse that turns data from 50+ marketplaces into a trusted 34M+ product catalog, filtering 3.8M duplicate and anomalous records and serving analytics in under 500 ms. MS in Applied Statistics and Data Science (4.00 GPA).</p>
+<h2>Experience</h2>
+<h3>AI/ML &amp; Data Engineer, WRTH</h3><p class="meta">May 2026 – Present · Remote</p>
+<ul>
+<li>Architected a medallion (Bronze/Silver/Gold) lakehouse on Azure Databricks with Delta Lake and ADLS, processing a 34M+ product catalog and 1.9M sales records into trusted Gold tables.</li>
+<li>Engineered Python and PySpark ingestion pipelines on Bright Data Scraper APIs and Web APIs across 50+ marketplaces, with full and incremental loads, rate limiting, retries and error handling.</li>
+<li>Designed Silver-layer deduplication, quarantine and anomaly rules that filtered 3.8M bad records (11% of the catalog).</li>
+<li>Automated daily production runs with Databricks Jobs &amp; Pipelines and SQL data quality checks across Databricks, Supabase and MotherDuck.</li>
+<li>Delivered sub-500 ms analytics to MotherDuck Dives and the Oracle AI pricing assistant used by 35 beta merchants.</li>
+<li>Developed price trajectory forecasting models tracked in MLflow, built Smart Capture, and built LangGraph multi-agent workflows evaluated with LangSmith.</li>
+</ul>
+<h3>Graduate Teaching Assistant, University of Texas at Arlington</h3><p class="meta">Aug 2024 – Dec 2024 · Arlington, TX</p>
+<ul><li>Led individual and small-group sessions and evaluated assignments, exams and papers with timely, constructive feedback.</li></ul>
+<h3>Junior Quality Analyst, Plusteams IT Services LLP</h3><p class="meta">Apr 2022 – Dec 2023 · India</p>
+<ul><li>Automated functional and regression test suites in Python and Selenium WebDriver; ran cross-browser, load and manual test cycles; triaged defects in Agile sprints; maintained QA documentation in Confluence.</li></ul>
+<h3>Web Developer Intern, Mister Games India Pvt Ltd</h3><p class="meta">Dec 2021 – Mar 2022 · India</p>
+<ul><li>Built and updated front-end pages and features, and performed functional, usability and cross-browser testing.</li></ul>
+<h2>Projects</h2><div id="list"></div>
+<h2>Education</h2>
+<h3>MS, Applied Statistics and Data Science</h3><p class="meta">University of Texas at Arlington · GPA 4.00 · Jan 2024 – Dec 2025</p>
+<h3>BE, Electronics and Communication Engineering</h3><p class="meta">Teegala Krishna Reddy Engineering College · Aug 2017 – Aug 2021</p>
+<p>Certifications: Generative AI with Large Language Models · Software Testing with Java (Pentagon Space)</p>
+<h2>Skills</h2><dl id="skl"></dl>
+<h2>Contact</h2>
+<p><a href="mailto:rakeshkandibanda55@gmail.com">rakeshkandibanda55@gmail.com</a> · <a href="https://www.linkedin.com/in/rakeshkandibanda" target="_blank" rel="noopener">linkedin.com/in/rakeshkandibanda</a></p>
+</div></main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const E={
+med:'<rect x="-11" y="-10" width="22" height="5.5" rx="1" fill="#b0703c" stroke="#121212" stroke-width="1.6"/><rect x="-11" y="-3" width="22" height="5.5" rx="1" fill="#cfd6dd" stroke="#121212" stroke-width="1.6"/><rect x="-11" y="4" width="22" height="5.5" rx="1" fill="#f2c84b" stroke="#121212" stroke-width="1.6"/>',
+cam:'<rect x="-11" y="-7" width="22" height="15" rx="2" fill="#121212"/><rect x="-5" y="-10" width="9" height="4" fill="#121212"/><circle r="5" cy="1" fill="#7fd3ff" stroke="#fff" stroke-width="1.6"/>',
+graph:'<path d="M-8 -6 L8 -6 L0 8 Z" fill="none" stroke="#121212" stroke-width="2"/><circle cx="-8" cy="-6" r="3.5" fill="#8a3ffc" stroke="#121212" stroke-width="1.5"/><circle cx="8" cy="-6" r="3.5" fill="#8a3ffc" stroke="#121212" stroke-width="1.5"/><circle cx="0" cy="8" r="3.5" fill="#8a3ffc" stroke="#121212" stroke-width="1.5"/>',
+trend:'<polyline points="-11,8 -4,1 1,5 10,-6" fill="none" stroke="#121212" stroke-width="3" stroke-linejoin="round"/><path d="M4 -8 L11 -8 L11 -1" fill="none" stroke="#121212" stroke-width="3"/>',
+pin:'<path d="M0 10 C-9 0 -9 -2 -9 -3 A9 9 0 0 1 9 -3 C9 -2 9 0 0 10Z" fill="#ff7a1a" stroke="#121212" stroke-width="1.8"/><circle cy="-3" r="3.4" fill="#fff" stroke="#121212" stroke-width="1.4"/>',
+eye:'<path d="M-12 0 Q0 -11 12 0 Q0 11 -12 0Z" fill="#fff" stroke="#121212" stroke-width="2"/><circle r="4.5" fill="#ff4f9a" stroke="#121212" stroke-width="1.5"/>',
+pulse:'<polyline points="-12,1 -6,1 -3,-8 1,9 4,-3 6,1 12,1" fill="none" stroke="#e63b2e" stroke-width="2.6" stroke-linejoin="round"/>',
+wave:'<path d="M-12 2 Q-8 -9 -4 2 T4 2 T12 2" fill="none" stroke="#121212" stroke-width="2.8"/><path d="M-12 8 L12 8" stroke="#121212" stroke-width="1.6"/>'};
+const hero=(c,cape,e,skin='#d9a066')=>`<svg viewBox="0 0 120 150" aria-hidden="true"><path d="M32 74 Q10 120 16 150 L104 150 Q110 120 88 74Z" fill="${cape}" stroke="#121212" stroke-width="4"/><path d="M38 74 Q60 62 82 74 L90 150 L30 150Z" fill="${c}" stroke="#121212" stroke-width="4"/><rect x="52" y="56" width="16" height="14" fill="${skin}" stroke="#121212" stroke-width="3.5"/><circle cx="60" cy="40" r="22" fill="${skin}" stroke="#121212" stroke-width="4"/><path d="M39 22 Q44 8 60 8 Q76 8 81 22 Q72 15 60 16 Q48 15 39 22Z" fill="#121212" stroke="#121212" stroke-width="3"/><path d="M39 34 Q60 25 81 34 L81 44 Q60 38 39 44Z" fill="${c}" stroke="#121212" stroke-width="2.5"/><circle cx="51" cy="38" r="3" fill="#fff"/><circle cx="69" cy="38" r="3" fill="#fff"/><path d="M53 51 Q60 56 67 51" fill="none" stroke="#121212" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="106" r="17" fill="#ffd23f" stroke="#121212" stroke-width="3.5"/><g transform="translate(60 106)">${E[e]}</g></svg>`;
+const P=[
+{g:'work',big:1,c:'#e63b2e',cape:'#1f5fd1',e:'med',h:'Captain Medallion',n:'The Lakehouse',w:'WRTH',v:'The Duplicator',vl:'The same item, listed again and again, across 50+ marketplaces. Stale listings everywhere. Nobody can trust a price.',
+ st:[['Catalog guarded','34M+'],['Bad records stopped','3.8M'],['Marketplaces watched','50+'],['Response time','< 500 ms'],['Beta merchants served','35']],
+ d:'A medallion (Bronze, Silver, Gold) lakehouse on Azure Databricks that turns marketplace data into one trusted 34M+ product catalog.',
+ me:'Designed and built it end to end: ingestion from Bright Data APIs, Silver-layer deduplication, quarantine and anomaly rules, and daily scheduled jobs with SQL data quality checks.',
+ r:'3.8M bad records stopped',rd:'That is 11% of the catalog kept out of pricing and reports. Gold tables serve analytics in under 500 ms to dashboards and an AI pricing assistant used by 35 beta merchants.',
+ t:['Azure Databricks','PySpark','Delta Lake','Auto Loader','ADLS','SQL','Bright Data APIs','MotherDuck'],note:'Built at WRTH. Private code, so no public link.'},
+{g:'work',c:'#1f5fd1',cape:'#ffd23f',e:'cam',h:'Snapshot',n:'Smart Capture',w:'WRTH',v:'The Blur',vl:'Messy product photos that no one can identify, so sellers type everything in by hand.',
+ st:[['Clean-up power','Bria API'],['Identify power','SerpAPI'],['Sends details to','AI pricing assistant']],
+ d:'Snap a photo of a product and it works out what the item is.',
+ me:'Built the feature: photos are cleaned with the Bria API, identified through SerpAPI, and the name, condition, size and category-specific details go to the AI pricing assistant.',
+ t:['Python','Bria API','SerpAPI'],note:'Built at WRTH. Private code, so no public link.'},
+{g:'work',c:'#8a3ffc',cape:'#121212',e:'graph',h:'Agent Graph',n:'Pricing agents',w:'WRTH',v:'The Hallucinator',vl:'AI answers that sound confident but nobody has checked.',
+ st:[['Team','Multi-agent'],['Brain','Anthropic API'],['Reads from','Gold tables'],['Backup plan','Live API check'],['Truth tracker','LangSmith']],
+ d:'LangGraph multi-agent workflows on the Anthropic API that answer pricing questions from the Gold tables. If an item is not there yet, they fall back to a live check of active listings through marketplace APIs.',
+ me:'Built the agents and used LangSmith tracing to measure their accuracy, reliability and cost, and to pinpoint where runs failed.',
+ t:['LangGraph','LangSmith','Anthropic API','Python'],note:'Built at WRTH. Private code, so no public link.'},
+{g:'work',c:'#1c9c6b',cape:'#e63b2e',e:'trend',h:'Trendline',n:'Price forecasting',w:'WRTH',v:'Market Chaos',vl:'Prices that jump around, leaving sellers guessing what an item is worth tomorrow.',
+ st:[['Trains on','Gold data'],['Scores every','4 hours'],['Memory','MLflow'],['Sees','Price trajectories']],
+ d:'Models trained on Gold data that forecast where an item\u2019s market price is heading, for real-time market valuations.',
+ me:'Developed the price trajectory models, batch-scored every 4 hours, with experiments and model versions tracked in MLflow.',
+ t:['Python','MLflow','Azure Databricks'],note:'Built at WRTH. Private code, so no public link.'},
+{g:'ms',c:'#ff7a1a',cape:'#1f5fd1',e:'pin',h:'Citywatch',n:'Dallas 311',w:'UT Arlington',v:'The Open Ticket',vl:'Thousands of city service requests. Which ones will get resolved, and where do problems cluster?',
+ st:[['Accuracy','92% – 95%'],['Models compared','4'],['Map power','GIS']],
+ d:'Analysis of Dallas 311 service request data, using GIS to uncover spatial trends in how people report public issues.',
+ me:'Built and compared Logistic Regression, Random Forest, Bagging Decision Tree and XGBoost models to predict whether a request was resolved or stayed open.',
+ r:'92% – 95% accuracy',t:['Python','Power BI','GIS']},
+{g:'ms',c:'#ff4f9a',cape:'#121212',e:'eye',h:'Truesight',n:'Real or AI?',w:'UT Arlington',v:'The Deepfaker',vl:'AI-generated images, passing themselves off as real photos.',
+ st:[['AUC','0.87'],['Accuracy','78%'],['Optimizers tested','3']],
+ d:'An image classifier that tells AI-generated images apart from real ones.',
+ me:'Built and compared shallow, deep and convolutional neural networks, and tested gradient descent, SGD and SGD with momentum. CNNs extracted spatial features best.',
+ r:'0.87 AUC · 78% accuracy',t:['Python','PyTorch']},
+{g:'ms',c:'#00a3b5',cape:'#ffd23f',e:'pulse',h:'Vital Sign',n:'Big Cities Health',w:'UT Arlington',v:'The Hidden Gap',vl:'Health differences between neighborhoods that no single table shows.',
+ st:[['R\u00b2','up to 0.97'],['RMSE','as low as 6.02'],['Models','3 + Bayesian tuning']],
+ d:'Analysis of the Big Cities Health Inventory to uncover geographic and health-related disparities across urban populations.',
+ me:'Applied Random Forest, XGBoost and Elastic Net models, optimized with Bayesian techniques, to predict key health indicators, and mapped the results with GIS.',
+ r:'R\u00b2 up to 0.97',rd:'RMSE as low as 6.02.',t:['Python','GIS','XGBoost']},
+{g:'ms',c:'#b8860b',cape:'#1f5fd1',e:'wave',h:'Cadence',n:'Garment productivity',w:'UT Arlington',v:'The Seasonal Slump',vl:'Productivity that rises and falls every week, with no clear way to plan around it.',
+ st:[['RMSE','0.0045'],['MAE','0.0035'],['Forecast reliability','+15%'],['Data scanned','12 months']],
+ d:'Time-series analysis of 12 months of garment manufacturing productivity, uncovering weekly seasonality and long-term trends.',
+ me:'Compared SARIMA, Holt-Winters and ARIMA models in R. Holt-Winters was the most accurate.',
+ r:'RMSE 0.0045 · MAE 0.0035',rd:'Improved forecast reliability by 15%, supporting data-driven operational decisions.',t:['R','SARIMA','Holt-Winters','ARIMA']}];
+let VID=0;
+const VC={dup:['#6b2fa3','#9ccc65'],blur:['#7a8a99','#b0bec5'],hall:['#c2185b','#9ccc65'],chaos:['#d84315','#ffb74d'],ticket:['#455a64','#9ccc65'],deep:['#311b92','#9ccc65'],gap:['#212121','#3a3a3a'],slump:['#6d4c41','#a1887f']};
+const VG={dup:'<text x="0" y="6" text-anchor="middle" font-family="Bangers,Impact" font-size="17" fill="#fff" stroke="#000" stroke-width=".8">x2</text>',
+blur:'<path d="M-10 -4 H10 M-12 2 H8 M-8 8 H12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
+hall:'<text x="0" y="7" text-anchor="middle" font-family="Bangers,Impact" font-size="20" fill="#fff" stroke="#000" stroke-width=".8">?!</text>',
+chaos:'<polyline points="-11,6 -6,-6 -1,4 4,-8 11,2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/>',
+ticket:'<text x="0" y="5" text-anchor="middle" font-family="Bangers,Impact" font-size="11" fill="#fff" stroke="#000" stroke-width=".5">OPEN</text>',
+deep:'<rect x="-9" y="-9" width="6" height="6" fill="#fff"/><rect x="3" y="-9" width="6" height="6" fill="#ff4f9a"/><rect x="-3" y="-3" width="6" height="6" fill="#7fd3ff"/><rect x="-9" y="3" width="6" height="6" fill="#ff4f9a"/><rect x="3" y="3" width="6" height="6" fill="#fff"/>',
+gap:'<path d="M-2 -11 L3 -4 L-3 1 L3 6 L-1 11" fill="none" stroke="#fff" stroke-width="2.4"/>',
+slump:'<path d="M-11 -3 Q-6 8 -1 -3 T9 -3" fill="none" stroke="#fff" stroke-width="2.4" transform="translate(1 2)"/>'};
+function vbase(k,ghost){const[c,skin]=VC[k];const g=k==='gap';
+const eyes=k==='hall'?'<circle cx="51" cy="40" r="6" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="51" cy="40" r="3.5" fill="none" stroke="#c2185b" stroke-width="1.6"/><circle cx="51" cy="40" r="1" fill="#c2185b"/><circle cx="69" cy="40" r="6" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="69" cy="40" r="3.5" fill="none" stroke="#c2185b" stroke-width="1.6"/><circle cx="69" cy="40" r="1" fill="#c2185b"/>'
+ :k==='slump'?'<path d="M45 41 Q51 37 57 41" fill="#ffd23f" stroke="#000" stroke-width="2.5"/><path d="M63 41 Q69 37 75 41" fill="#ffd23f" stroke="#000" stroke-width="2.5"/><path d="M44 38 H58 M62 38 H76" stroke="#000" stroke-width="3"/>'
+ :`<circle cx="51" cy="40" r="4.5" fill="${g?'#ff1744':'#ffd23f'}" stroke="#000" stroke-width="2"/><circle cx="69" cy="40" r="4.5" fill="${g?'#ff1744':'#ffd23f'}" stroke="#000" stroke-width="2"/>${g?'':'<circle cx="52" cy="41" r="1.6"/><circle cx="68" cy="41" r="1.6"/>'}`;
+const brows=k==='slump'?'':'<path d="M43 31 L57 36 M77 31 L63 36" stroke="#000" stroke-width="3.5" stroke-linecap="round"/>';
+const mouth=k==='slump'?'<path d="M51 55 Q60 49 69 55" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/>'
+ :g?'<path d="M50 52 Q60 58 70 52" fill="none" stroke="#ff1744" stroke-width="2.5"/>'
+ :'<path d="M47 50 Q60 63 73 50 Z" fill="#fff" stroke="#000" stroke-width="2.5"/><path d="M53 51 V56 M60 52 V58 M67 51 V56" stroke="#000" stroke-width="1.5"/>';
+const deep=k==='deep'?`<clipPath id="dc${VID}"><circle cx="60" cy="42" r="20.5"/></clipPath><g clip-path="url(#dc${VID})">${[0,1,2,3,4,5].map(r=>[0,1,2].map(q=>`<rect x="${60+q*7}" y="${21+r*7}" width="7" height="7" fill="${['#7fd3ff','#ff4f9a','#9ccc65','#fff'][(r+q)%4]}" opacity=".85"/>`).join('')).join('')}</g><path d="M60 20 V64" stroke="#000" stroke-width="2"/>`:'';
+return `<g${ghost?' opacity=".5" transform="translate(24 2)"':''}>
+<path d="M30 78 L6 150 L114 150 L90 78 L104 66 L60 72 L16 66 Z" fill="#1b1028" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
+<path d="M36 76 Q60 66 84 76 L92 150 L28 150Z" fill="${c}" stroke="#000" stroke-width="4"/>
+<polygon points="34,76 40,60 49,71 60,56 71,71 80,60 86,76" fill="#1b1028" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="60" cy="42" r="22" fill="${skin}" stroke="#000" stroke-width="4"/>
+${k==='ticket'?'<path d="M36 26 L60 6 L84 26 Z" fill="#455a64" stroke="#000" stroke-width="3"/><rect x="46" y="12" width="28" height="11" fill="#fff" stroke="#000" stroke-width="2" transform="rotate(-8 60 17)"/><text x="60" y="21" text-anchor="middle" font-family="Bangers,Impact" font-size="9" transform="rotate(-8 60 17)">#311</text>'
+ :k==='slump'?'<path d="M38 30 Q60 4 82 30 L90 40 L84 26" fill="#6d4c41" stroke="#000" stroke-width="3"/><circle cx="91" cy="42" r="4" fill="#fff" stroke="#000" stroke-width="2"/>'
+ :`<path d="M40 30 L34 10 L50 22 M80 30 L86 10 L70 22" fill="${c}" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/>`}
+${deep}${brows}${eyes}${mouth}
+<circle cx="60" cy="106" r="16" fill="#1b1028" stroke="#000" stroke-width="3.5"/><g transform="translate(60 106)">${VG[k]}</g>
+${g?'<path d="M60 74 L54 92 L64 104 L55 120 L62 150" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1 0"/>':''}
+</g>`}
+const villain=k=>{VID++;const f=`vb${VID}`;
+ const extra=k==='blur'?`<g stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"><path d="M2 60 H24 M0 82 H20 M4 104 H26"/></g>`
+ :k==='hall'?'<text x="14" y="34" font-family="Bangers,Impact" font-size="22" fill="#fff" stroke="#000" stroke-width="1">?</text><text x="96" y="26" font-family="Bangers,Impact" font-size="18" fill="#fff" stroke="#000" stroke-width="1">!?</text>'
+ :k==='chaos'?'<g fill="#ffd23f" stroke="#000" stroke-width="2" stroke-linejoin="round"><path d="M12 20 L24 30 L18 32 L30 46 L14 34 L20 32Z"/><path d="M106 14 L96 28 L102 29 L92 44 L108 30 L101 29Z"/></g>'
+ :k==='slump'?'<text x="88" y="20" font-family="Bangers,Impact" font-size="16" fill="#fff" stroke="#000" stroke-width=".8">z z</text>':'';
+ return `<svg viewBox="0 0 120 150" aria-hidden="true">${k==='blur'?`<filter id="${f}"><feGaussianBlur stdDeviation="1.3"/></filter>`:''}${extra}${k==='dup'?vbase(k,1):''}<g${k==='blur'?` filter="url(#${f})"`:''}${k==='dup'?' transform="translate(-12 4)"':''}>${vbase(k)}</g></svg>`};
+const VK=['dup','blur','hall','chaos','ticket','deep','gap','slump'];
+P.forEach((o,i)=>o.vk=VK[i]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const limb=(d,c,w)=>`<path d="${d}" fill="none" stroke="#000" stroke-width="${w+5}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const heroF=o=>hero(o.c,o.cape,o.e).replace(/<\/svg>$/,
+ `<g class="ga">${limb('M40 82 Q30 72 42 64',o.c,10)}<circle cx="43" cy="63" r="7" fill="#ffd23f" stroke="#000" stroke-width="3"/></g>`+
+ `<g class="pa">${limb('M80 82 L98 80 L112 77',o.c,11)}<circle cx="115" cy="77" r="8.5" fill="#ffd23f" stroke="#000" stroke-width="3"/><path d="M111 72 v10" stroke="#000" stroke-width="1.6"/></g></svg>`).replace('<svg ','<svg style="overflow:visible" ');
+const villF=k=>{const[c,skin]=VC[k];return villain(k).replace(/<\/g><\/svg>$/,
+ `<g class="vb">${limb('M84 82 Q94 70 82 60',c,10)}<circle cx="80" cy="59" r="6.5" fill="${skin}" stroke="#000" stroke-width="3"/></g>`+
+ `<g class="va">${limb('M36 82 L20 84 L8 84',c,11)}<path d="M8 78 L-4 74 M6 84 L-6 84 M8 90 L-4 94" stroke="#000" stroke-width="5" stroke-linecap="round"/><path d="M8 78 L-4 74 M6 84 L-6 84 M8 90 L-4 94" stroke="${skin}" stroke-width="2.4" stroke-linecap="round"/><circle cx="8" cy="84" r="7" fill="${skin}" stroke="#000" stroke-width="3"/></g></g></svg>`).replace('<svg ','<svg style="overflow:visible" ')};
+const SFX=['DEDUPE!','SNAP!','ZAP!','WHOOSH!','CLOSED!','BUSTED!','FOUND!','BOOST!'];
+const fight=(o,i)=>`<div class="fight" style="--c:${o.c}" role="img" aria-label="${esc(o.h)} fighting ${esc(o.v)}">
+<div class="fh">${heroF(o)}</div>
+<svg class="beam" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,42 70,36 62,24 130,40 122,28 200,50 122,72 130,60 62,76 70,64 0,58" fill="#ffd23f" stroke="#000" stroke-width="3" stroke-linejoin="round"/><polygon points="0,47 90,44 200,50 90,56 0,53" fill="#fff"/></svg>
+<div class="fv">${villF(o.vk)}</div>
+<span class="impact" aria-hidden="true"><b>${SFX[i]}</b></span>
+<span class="lab l">${esc(o.h)}</span><span class="lab r">${esc(o.v)}</span></div>`;
+
+const S=[['Dedupe vision','Data engineering','Azure Databricks, Apache Spark, PySpark, Delta Lake, Auto Loader, medallion architecture, ETL/ELT, data modeling, data quality'],
+['Cloud flight','Cloud & databases','Microsoft Azure, Azure Data Lake Storage (ADLS), AWS, MotherDuck (DuckDB), Supabase (PostgreSQL), SQL'],
+['Prediction sense','Machine learning','Predictive modeling, time series, computer vision, scikit-learn, XGBoost, PyTorch, TensorFlow, MLflow, pandas, NumPy'],
+['Agent squad','Generative AI','Anthropic API (Claude), LangGraph, LangSmith, multi-agent systems, LLM evaluation and tracing, prompt engineering'],
+['Signal relay','APIs','Bright Data Scraper & Web APIs, SerpAPI, Bria API, REST APIs, web scraping'],
+['Map sight','Analytics, BI & GIS','Power BI, GIS, MotherDuck Dives, statistical analysis, hypothesis testing'],
+['Bug radar','Languages & tools','Python, SQL, R, JavaScript, Java, SAS, Git, Selenium WebDriver, Agile, Confluence']];
+
+const HERO=`<svg viewBox="0 0 260 420">
+<path d="M70 150 Q20 300 40 420 L220 420 Q240 300 190 150 Z" fill="#e63b2e" stroke="#121212" stroke-width="6"/>
+<path d="M95 140 Q130 120 165 140 L180 300 L80 300 Z" fill="#1f5fd1" stroke="#121212" stroke-width="6"/>
+<path d="M95 150 L45 245 L62 256 L108 185" fill="#1f5fd1" stroke="#121212" stroke-width="6" stroke-linejoin="round"/>
+<path d="M165 150 L210 70 L193 62 L152 140" fill="#1f5fd1" stroke="#121212" stroke-width="6" stroke-linejoin="round"/>
+<circle cx="202" cy="58" r="16" fill="#ffd23f" stroke="#121212" stroke-width="6"/>
+<circle cx="52" cy="254" r="14" fill="#ffd23f" stroke="#121212" stroke-width="6"/>
+<path d="M85 300 L95 420 L125 420 L128 312 L134 312 L137 420 L167 420 L178 300 Z" fill="#163f8f" stroke="#121212" stroke-width="6" stroke-linejoin="round"/>
+<rect x="80" y="292" width="100" height="16" fill="#ffd23f" stroke="#121212" stroke-width="5"/>
+<circle cx="130" cy="200" r="30" fill="#ffd23f" stroke="#121212" stroke-width="6"/>
+<rect x="114" y="184" width="32" height="8" rx="2" fill="#b0703c" stroke="#121212" stroke-width="2"/>
+<rect x="114" y="196" width="32" height="8" rx="2" fill="#cfd6dd" stroke="#121212" stroke-width="2"/>
+<rect x="114" y="208" width="32" height="8" rx="2" fill="#f2c84b" stroke="#121212" stroke-width="2"/>
+<rect x="118" y="108" width="24" height="24" fill="#d9a066" stroke="#121212" stroke-width="5"/>
+<circle cx="130" cy="86" r="34" fill="#d9a066" stroke="#121212" stroke-width="6"/>
+<path d="M98 78 Q130 64 162 78 L162 92 Q130 84 98 92 Z" fill="#121212"/>
+<circle cx="116" cy="85" r="4" fill="#fff"/><circle cx="144" cy="85" r="4" fill="#fff"/>
+<path d="M118 104 Q130 112 142 104" fill="none" stroke="#121212" stroke-width="4" stroke-linecap="round"/>
+<path d="M96 70 Q100 46 130 46 Q160 46 164 70 Q150 58 130 60 Q110 58 96 70Z" fill="#121212"/>
+</svg>`;
+const go=(f,t)=>`<button class="lnk" data-go="${f}" style="all:unset;cursor:pointer;display:flex;gap:6px;align-items:baseline;min-height:24px">${t}</button>`;
+const F=[];
+// 0 cover
+F[0]=`<div class="cover">
+<div class="cstrip"><span>#1</span><span>Dec 2026</span><span>A data &amp; AI comic</span></div>
+<h2 class="mast">CAPTAIN<br>MEDALLION</h2><p class="sub">&amp; THE DATA SQUAD</p>
+<span class="boom">DEDUPE!</span>
+<div class="chero">${HERO}</div>
+<div class="cname"><b>Rakesh Kandibanda</b><span>AI/ML &amp; Data Engineer</span></div>
+<span class="open">Open me ▸</span></div>`;
+// 1 contents
+const toc=[['Origin story',2],['The Data Squad',4],['How the squad works together',5],...P.map((o,i)=>[`Mission ${i+1}: ${o.h} · ${o.n}`,7+2*i]),['Powers &amp; gear',23],['Call for backup',24]];
+F[1]=`<h2 class="ttl">In this issue</h2>
+<p class="say">By day, Rakesh turns messy data from 50+ sources into a trusted 34M+ product catalog. MS in Applied Statistics and Data Science, 4.00 GPA.</p>
+<div class="toc">${toc.map(([t,p])=>go(p,`<span class="tt">${t}</span><span class="dl"></span><span class="pn">${p}</span>`)).join('')}</div>
+<div class="btns" style="margin-top:auto"><button data-cv>Prefer a plain résumé? Normal version</button></div>`;
+// origin
+const O=[
+['Aug 2017 – Aug 2021 · India','FIRST SPARK','var(--red)','<b>BE, Electronics and Communication Engineering</b>, Teegala Krishna Reddy Engineering College.'],
+['Dec 2021 – Dec 2023 · India','THE BUG HUNTER','var(--blue)','<b>Web Developer Intern</b>, Mister Games (Dec 2021 – Mar 2022), then <b>Junior Quality Analyst</b>, Plusteams IT Services (Apr 2022 – Dec 2023). Automated regression tests with Python and Selenium and learned to find what breaks.'],
+['Jan 2024 – Dec 2025 · USA','4.00 GPA!','var(--red)','<b>MS, Applied Statistics and Data Science</b>, University of Texas at Arlington. <b>Graduate Teaching Assistant</b> (Aug – Dec 2024). Trained in statistics, machine learning and forecasting.'],
+['May 2026 – Present · Remote','SUIT UP!','var(--blue)','<b>AI/ML &amp; Data Engineer</b>, WRTH. Builds the lakehouse, AI agents and models behind a collectibles pricing platform.']];
+const pan=([c,a,col,t])=>`<div class="panel"><div class="cap">${c}</div><div class="art dots" style="color:${col}">${a}</div><p>${t}</p></div>`;
+F[2]=`<h2 class="ttl">Origin story</h2>${pan(O[0])}${pan(O[1])}<span class="turn">Continued ▸</span>`;
+F[3]=`<h2 class="ttl" style="font-size:30px">Origin story, part 2</h2>${pan(O[2])}${pan(O[3])}`;
+F[4]=`<h2 class="ttl">The Data Squad</h2>
+<p class="say">Every hero is one of my projects. Every villain is a real data problem it beat. The numbers are real.</p>
+<div class="squad">${P.map((o,i)=>`<button data-go="${7+2*i}" class="sq" aria-label="Go to mission ${i+1}, ${esc(o.h)}"><span class="av">${hero(o.c,o.cape,o.e)}</span><span>${esc(o.h)}</span></button>`).join('')}</div>
+<span class="turn">See how the squad works together ▸</span>`;
+const W=P.slice(0,4);const mini=(o,big)=>`<span class="av" style="width:${big?74:58}px;flex:none">${hero(o.c,o.cape,o.e)}</span>`;
+F[5]=`<h2 class="ttl" style="font-size:32px">How the squad works together</h2>
+<p style="font-weight:400;font-size:14px">Missions 1 to 4 are one WRTH pricing platform. Captain Medallion builds the trusted data. The other three use it.</p>
+<div class="flow">
+<div class="fb src"><b>50+ marketplaces</b><span>Live listings and sales</span></div>
+<div class="ar">▼</div>
+<div class="fb" style="--c:${W[0].c}">${mini(W[0],1)}<div><b>Captain Medallion · The Lakehouse</b><span>Bronze → Silver → Gold. Bad records stopped. One trusted catalog.</span></div></div>
+<div class="ar">▼ Gold tables ▼</div>
+<div class="tri">${[[W[1],'Sends photo details to the AI pricing assistant'],[W[2],'Reads Gold to answer pricing questions'],[W[3],'Trains on Gold to forecast prices']].map(([o,t])=>`<div class="fb col" style="--c:${o.c}">${mini(o)}<b>${esc(o.h)}</b><span>${t}</span></div>`).join('')}</div>
+</div>`;
+F[6]=`<h2 class="ttl">Plan B</h2>
+<p style="font-weight:400;font-size:14px">What happens when an item is not in the Gold tables yet?</p>
+<div class="strip3">
+<div class="st3"><span class="n">1</span>${mini(W[2])}<p class="say">"Someone's asking about an item. Checking Gold..."</p></div>
+<div class="st3"><span class="n">2</span><span class="boomx">NOT FOUND!</span><p class="say">"It's not in Gold yet. Switching to backup."</p></div>
+<div class="st3"><span class="n">3</span>${mini(W[2])}<p class="say">"Live check: pulling the active listings through the marketplace APIs."</p></div>
+</div>
+<p class="moral">No dead ends. Gold answers first, live APIs cover the gaps.</p>
+<span class="turn">Mission 1 starts on the next page ▸</span>`;
+P.forEach((o,i)=>{
+F[7+2*i]=`<div class="band" style="--c:${o.c}"><h2>Mission ${i+1}</h2><span>${esc(o.w)}</span></div>
+<h3 class="mt" style="color:${o.c}">${esc(o.n)}</h3>
+${fight(o,i)}
+<p class="say vsay"><b>The threat:</b> ${esc(o.vl)}</p>
+<dl class="stats">${o.st.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+F[8+2*i]=`<div class="band" style="--c:${o.c}"><h2>Mission file</h2><span>${esc(o.h)}</span></div>
+<h3 class="mt" style="color:${o.c}">${esc(o.n)}</h3>
+<div class="body"><p>${esc(o.d)}</p><p><b>What I did:</b> ${esc(o.me)}</p></div>
+${o.r?`<p class="stamp">${esc(o.r)}</p>`:''}${o.rd?`<p style="font-weight:400">${esc(o.rd)}</p>`:''}
+<div class="tools">${o.t.map(t=>`<span>${esc(t)}</span>`).join('')}</div>${o.note?`<p class="note">${esc(o.note)}</p>`:''}
+<span class="turn">${i<7?'Next mission ▸':'Turn the page ▸'}</span>`;});
+F[23]=`<h2 class="ttl">Powers &amp; gear</h2><div class="pw">${S.map(([p,a,b])=>`<div><h4>${p}</h4><p><b>${a}:</b> ${b}</p></div>`).join('')}</div>`;
+F[24]=`<h2 class="ttl">Call for backup</h2>
+<p class="say">Need trusted data, a smarter AI agent or a model you can actually explain? Send the signal.</p>
+<p class="mail">rakeshkandibanda55@gmail.com</p>
+<div class="btns"><a class="go" href="mailto:rakeshkandibanda55@gmail.com">Email me</a><button data-copy>Copy email</button><a href="https://www.linkedin.com/in/rakeshkandibanda" target="_blank" rel="noopener">LinkedIn</a></div>
+<p style="font-weight:400">Open to Data Engineer, AI Engineer, ML Engineer and Data Scientist roles.</p>
+<div class="team"><h3>Squad, team up!</h3><div>${[P[1],P[2],P[3],P[0],P[4],P[5],P[6],P[7]].map(o=>hero(o.c,o.cape,o.e)).join('')}</div></div>`;
+F[25]=`<div class="bc"><p class="nx">Next issue</p><h2>Captain Medallion joins <span>your</span> team?</h2>
+<p>AI/ML &amp; Data Engineer · data platforms, AI agents and machine learning.</p>
+<div class="btns"><a class="go" href="mailto:rakeshkandibanda55@gmail.com">Email me</a><button data-cv>Normal version</button></div>
+<div class="bar" aria-hidden="true"></div>
+<p class="fine">Captain Medallion and the Data Squad are original characters drawn for this portfolio. All projects, results and dates are real.</p></div>`;
+const N=13,book=$('book');
+book.innerHTML=Array.from({length:N},(_,i)=>`<div class="leaf" id="l${i}">${[0,1].map(k=>{const f=2*i+k;return `<section class="face ${k?'back':'front'}${f===0?' fcover':''}${f===25?' fback':''}" data-f="${f}" aria-label="${f===0?'Front cover':f===25?'Back cover':'Page '+f}"><div class="in">${F[f]}</div>${f&&f<25?`<span class="pg" aria-hidden="true">${f}</span>`:''}</section>`}).join('')}</div>`).join('');
+const leaves=[...book.querySelectorAll('.leaf')],faces=[...book.querySelectorAll('.face')];
+let f=0,two=true,k=1,ry=0;
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sOf=x=>Math.ceil(x/2);
+function render(stagger){
+ const s=sOf(f);let n=0;
+ leaves.forEach((l,i)=>{const fl=i<s;const base=fl?i+1:N-i;
+  if(l.classList.contains('flipped')!==fl){l.style.transitionDelay=stagger?(n++*0.09)+'s':'0s';l.classList.toggle('flipped',fl);l.style.zIndex=40+base;l._anim=true;clearTimeout(l._t);l._t=setTimeout(()=>{l._anim=false;l.style.zIndex=base;l.style.transitionDelay='0s'},rm?0:1000+n*90)}
+  else if(!l._anim)l.style.zIndex=base});
+ const shift=two?(s===0?-220:s===N?220:0):(f%2?220:-220);
+ $('wrap').style.transform=`scale(${k}) translateX(${shift}px) rotateX(${two?3:0}deg) rotateY(${two?ry:0}deg)`;
+ $('er').style.width=(N-s)*1.4+'px';$('el').style.width=s*1.4+'px';
+ const vis=two?[2*s-1,2*s]:[f];
+ faces.forEach(x=>{const v=vis.includes(+x.dataset.f);x.inert=!v;x.setAttribute('aria-hidden',!v)});
+ $('count').textContent=two?(s===0?'Cover':s===N?'Back cover':`Pages ${2*s-1}–${2*s} of 24`):(f===0?'Cover':f===25?'Back cover':`Page ${f} of 24`);
+ $('prev').disabled=f===0;$('next').disabled=two?s===N:f===25;
+}
+const next=()=>{if(two){const s=sOf(f);if(s<N)f=Math.min(25,2*(s+1)-1)}else if(f<25)f++;render()};
+const prev=()=>{if(two){const s=sOf(f);if(s>0)f=s-1===0?0:2*(s-1)-1}else if(f>0)f--;render()};
+const goTo=t=>{f=t;render(true)};
+function fit(){
+ const W=innerWidth,H=innerHeight;two=W>=860;
+ const avH=Math.max(300,H-150),avW=W-(two?40:20);
+ k=Math.min(avW/(two?880:440),avH/640,1.35);
+ const st=$('stage');st.classList.toggle('one',!two);st.style.width=(two?880:440)*k+'px';st.style.height=640*k+'px';render();
+}
+addEventListener('resize',fit);
+$('next').onclick=next;$('prev').onclick=prev;
+addEventListener('keydown',e=>{if(!$('cvp').hidden)return;if(e.target.closest&&e.target.closest('input,textarea'))return;
+ if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();next()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}
+ else if(e.key==='Home'){goTo(0)}else if(e.key==='End'){goTo(25)}});
+let sx=null,swiped=false;
+book.addEventListener('pointerdown',e=>{sx=e.clientX;swiped=false});
+book.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>45){swiped=true;dx<0?next():prev()}});
+book.addEventListener('click',e=>{
+ if(swiped){swiped=false;return}
+ const g=e.target.closest('[data-go]');if(g){e.stopPropagation();goTo(+g.dataset.go);return}
+ if(e.target.closest('[data-cv]')){location.hash='resume';return}
+ const c=e.target.closest('[data-copy]');if(c){navigator.clipboard.writeText('rakeshkandibanda55@gmail.com').then(()=>c.textContent='Copied!',()=>c.textContent='Select the address above');return}
+ if(e.target.closest('a,button'))return;
+ const face=e.target.closest('.face');if(!face)return;
+ if(two)face.classList.contains('front')?next():prev();
+ else{const r=face.getBoundingClientRect();(e.clientX-r.left)<r.width*.3?prev():next()}});
+if(!rm)$('stage').addEventListener('pointermove',e=>{if(!two||e.pointerType!=='mouse')return;const r=$('stage').getBoundingClientRect();ry=((e.clientX-r.left)/r.width-.5)*6;
+ const s=sOf(f);$('wrap').style.transition='transform .25s';$('wrap').style.transform=`scale(${k}) translateX(${s===0?-220:s===N?220:0}px) rotateX(3deg) rotateY(${ry}deg)`;clearTimeout(fit._t);fit._t=setTimeout(()=>$('wrap').style.transition='',260)});
+// résumé view
+$('list').innerHTML=P.map(o=>`<h3>${esc(o.n)} (${esc(o.w)})</h3><p class="meta">${esc(o.t.join(', '))}</p><p>${esc(o.d)} ${esc(o.me)}${o.r?' Result: '+esc(o.r)+'.':''}${o.rd?' '+esc(o.rd):''}</p>`).join('');
+$('skl').innerHTML=S.map(([,a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+const route=()=>{const cv=location.hash==='#resume';$('cvp').hidden=!cv;$('app').hidden=cv;if(cv){scrollTo(0,0);$('back').focus()}else fit()};
+$('plain').onclick=()=>{location.hash='resume'};
+$('back').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);route();$('plain').focus()};
+addEventListener('hashchange',route);route();
+}
+</script>
+<style>
+.fcover .in{padding:0;background:var(--yel)}
+.cover{position:absolute;inset:0;background-image:radial-gradient(#0002 1.4px,transparent 1.6px);background-size:9px 9px;overflow:hidden}
+.cover::before{content:"";position:absolute;right:-30%;bottom:-20%;width:120%;aspect-ratio:1;background:repeating-conic-gradient(#fff8 0 6deg,transparent 6deg 18deg);border-radius:50%}
+.cstrip{position:relative;display:flex;gap:6px;padding:14px 16px 0;font-family:Bangers;font-size:17px;letter-spacing:1px}
+.cstrip span{background:#000;color:var(--yel);padding:2px 8px}
+.mast{position:relative;font-size:72px;line-height:.86;padding:12px 16px 0;color:var(--red);-webkit-text-stroke:3px #000;text-shadow:5px 5px 0 #000}
+.sub{position:relative;font-family:Bangers;font-size:28px;letter-spacing:2px;color:var(--blue);-webkit-text-stroke:1px #000;padding:6px 18px 0}
+.chero{position:absolute;right:-6px;bottom:0;height:72%}
+.chero svg{height:100%;display:block}
+.boom{position:absolute;left:24px;top:290px;font-family:Bangers;font-size:40px;color:#fff;-webkit-text-stroke:2px #000;text-shadow:3px 3px 0 var(--red);transform:rotate(-12deg);animation:pop 2.4s ease-in-out infinite}
+@keyframes pop{50%{transform:rotate(-12deg) scale(1.1)}}
+.cname{position:absolute;left:14px;bottom:56px;background:#fff;border:3px solid #000;padding:8px 12px;display:flex;flex-direction:column;max-width:210px;box-shadow:4px 4px 0 #000}
+.cname b{font-family:Bangers;font-weight:400;font-size:26px;letter-spacing:1px;line-height:1}
+.cname span{color:var(--red);font-size:13px}
+.open{position:absolute;left:16px;bottom:14px;background:var(--red);color:#fff;font-family:Bangers;font-size:20px;letter-spacing:1px;padding:3px 12px;border:3px solid #000;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(8px)}}
+.toc{display:flex;flex-direction:column;gap:1px;font-size:14.5px}
+.toc .tt{flex:none;max-width:85%}.toc .dl{flex:1;border-bottom:2px dotted #0005;transform:translateY(-4px)}.toc .pn{font-family:Bangers;font-size:18px;color:var(--red)}
+.toc button:hover .tt{color:var(--blue);text-decoration:underline}
+.squad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}
+.sq{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:Bangers;font-size:16px;letter-spacing:.5px;text-align:center}
+.sq .av{width:100%}
+.sq:hover .av,.sq:focus-visible .av{transform:scale(1.07) rotate(-3deg)}
+.sq:focus-visible{outline:3px solid var(--blue)}
+.mt{font-size:34px;-webkit-text-stroke:1.2px #000;text-shadow:2px 2px 0 #0002}
+.hh{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}
+.hh h4{font-size:34px;-webkit-text-stroke:1.2px #000}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;text-align:center}
+.duel .av{width:116px;margin:0 auto}
+.duel h4{font-size:24px;-webkit-text-stroke:1px #000;margin-top:4px}
+.duel .vn{color:#1b1028;-webkit-text-stroke:0;font-size:22px}
+.av.bad{background:repeating-conic-gradient(#e63b2e 0 10deg,#8e1b12 10deg 20deg)}
+.vsb{font-family:Bangers;font-size:34px;color:var(--yel);-webkit-text-stroke:1.6px #000;text-shadow:3px 3px 0 var(--red);transform:rotate(-8deg)}
+.vsay::after{left:auto;right:70px;top:-15px;bottom:auto;border-top:0;border-bottom:15px solid #000}
+.vsay{margin-top:4px}
+.vs{font-family:Bangers;font-size:19px;letter-spacing:1px;margin-top:4px}.vs b{color:var(--red);font-weight:400}
+.note{font-size:12px;color:#555;font-weight:400}
+.pw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pw div{border:3px solid #000;background:#fff;padding:6px 8px}
+.pw div:last-child{grid-column:1/-1}
+.pw h4{font-size:19px;color:var(--red)}
+.pw p{font-weight:400;font-size:12px;line-height:1.35;margin-top:2px}
+.mail{font-size:21px;overflow-wrap:anywhere}
+.team{margin-top:auto;border:3px solid #000;background:radial-gradient(circle at 50% 130%,var(--yel) 0 35%,var(--sky) 36%);padding-top:6px}
+.team h3{text-align:center;font-size:30px;color:var(--red);-webkit-text-stroke:1.5px #000;text-shadow:3px 3px 0 #000}
+.team div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:end;padding:2px 4px 0}
+.team svg{width:100%;display:block}
+.fback .in{background:var(--blue);background-image:radial-gradient(#fff2 1.4px,transparent 1.6px);background-size:9px 9px;color:#fff;justify-content:center}
+.bc{display:flex;flex-direction:column;gap:14px}
+.bc .nx{font-family:Bangers;font-size:22px;letter-spacing:2px;background:var(--yel);color:#000;align-self:flex-start;padding:2px 10px;border:3px solid #000;transform:rotate(-3deg)}
+.bc h2{font-size:52px;line-height:.95;color:#fff;-webkit-text-stroke:2px #000;text-shadow:4px 4px 0 #000}
+.bc h2 span{color:var(--yel)}
+.bc p{font-weight:400}
+.bar{height:56px;width:150px;background:repeating-linear-gradient(90deg,#000 0 2px,#fff 2px 4px,#000 4px 7px,#fff 7px 9px,#000 9px 10px,#fff 10px 13px);border:6px solid #fff}
+.fine{font-size:12px;opacity:.85}
+.flow{display:flex;flex-direction:column;gap:6px}
+.fb{border:3px solid #000;background:#fff;border-left:10px solid var(--c,#999);padding:6px 10px;display:flex;gap:10px;align-items:center;font-size:13.5px}
+.fb b{display:block;font-size:14px}.fb span{font-weight:400}
+.fb.src{justify-content:center;flex-direction:column;gap:0;text-align:center;background:var(--yel);border-left-width:3px}
+.ar{text-align:center;font-family:Bangers;font-size:18px;letter-spacing:1px;color:var(--red);line-height:1}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fb.col{flex-direction:column;text-align:center;border-left-width:3px;border-top:10px solid var(--c);gap:4px;padding:6px;font-size:12.5px}
+.fb.col b{font-family:Bangers;font-weight:400;font-size:19px;letter-spacing:1px;color:var(--c);-webkit-text-stroke:.6px #000}
+.strip3{display:flex;flex-direction:column;gap:8px}
+.st3{position:relative;border:3px solid #000;background:#fff;padding:10px 10px 0 40px;display:flex;gap:10px;align-items:flex-start;min-height:92px}
+.st3:nth-child(2){background:#ffe9e6;background-image:radial-gradient(#e63b2e33 1.3px,transparent 1.5px);background-size:8px 8px}
+.st3 .n{position:absolute;left:0;top:0;background:#000;color:var(--yel);font-family:Bangers;font-size:20px;width:28px;text-align:center}
+.st3 .say{flex:1;font-size:14px}
+.boomx{font-family:Bangers;font-size:30px;color:var(--yel);-webkit-text-stroke:1.6px #000;text-shadow:3px 3px 0 var(--red);transform:rotate(-6deg);flex:none;padding-top:6px}
+.moral{font-family:Bangers;font-size:21px;letter-spacing:1px;color:var(--blue);text-align:center}
+.fight{position:relative;height:164px;border:3px solid #000;overflow:hidden;flex:none;background:linear-gradient(100deg,var(--c) 0 50%,#000 50% 50.8%,#8e1b12 50.8%)}
+.fight::before{content:"";position:absolute;inset:0;background:radial-gradient(#0003 1.3px,transparent 1.6px) 0 0/8px 8px,repeating-linear-gradient(0deg,transparent 0 14px,#fff5 14px 16px);-webkit-mask:linear-gradient(90deg,#000 0 38%,transparent 50%);mask:linear-gradient(90deg,#000 0 38%,transparent 50%)}
+.fight::after{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 78% 45%,#fff2 0 5deg,transparent 5deg 15deg);-webkit-mask:linear-gradient(90deg,transparent 50%,#000 60%);mask:linear-gradient(90deg,transparent 50%,#000 60%)}
+.fight svg{display:block}
+.fh{position:absolute;left:3%;bottom:-20px;width:31%;transform:rotate(8deg);transform-origin:50% 100%;z-index:2;animation:lunge 1.8s ease-in-out infinite}
+.fv{position:absolute;right:9%;bottom:-20px;width:30%;transform:rotate(12deg);transform-origin:50% 100%;z-index:2;animation:recoil 1.8s ease-in-out infinite}
+.beam{position:absolute;left:33%;top:60%;width:24%;height:15%;z-index:3;transform-origin:0 50%;animation:blast 1.8s ease-in-out infinite}
+.impact{position:absolute;right:30%;top:38%;z-index:4;width:118px;height:82px;display:grid;place-items:center;background:var(--yel);clip-path:polygon(50% 0,60% 22%,84% 6%,78% 32%,100% 34%,82% 52%,98% 72%,72% 68%,70% 96%,52% 76%,32% 100%,30% 72%,4% 82%,18% 56%,0 38%,24% 32%,14% 6%,40% 22%);animation:hit 1.8s ease-in-out infinite}
+.impact b{font-family:Bangers,Impact,sans-serif;font-weight:400;font-size:17px;letter-spacing:1px;color:var(--red);transform:rotate(-8deg);-webkit-text-stroke:.8px #000;padding-top:4px}
+.lab{position:absolute;top:6px;z-index:5;font-family:Bangers,Impact,sans-serif;font-size:17px;letter-spacing:1px;background:#fff;border:2px solid #000;padding:0 7px;line-height:1.4}
+.lab.l{left:6px}.lab.r{right:6px;background:#1b1028;color:#fff}
+@keyframes lunge{0%,100%{transform:rotate(6deg) translateX(0)}30%,70%{transform:rotate(12deg) translateX(10%)}}
+@keyframes recoil{0%,30%,100%{transform:rotate(8deg) translateX(0)}38%{transform:rotate(20deg) translateX(9%)}46%,80%{transform:rotate(15deg) translateX(5%)}}
+@keyframes blast{0%,15%{transform:scaleX(0);opacity:0}32%,82%{transform:scaleX(1);opacity:1}95%,100%{transform:scaleX(1);opacity:0}}
+@keyframes hit{0%,28%{transform:scale(.3) rotate(-20deg);opacity:0}38%{transform:scale(1.15) rotate(4deg);opacity:1}46%,88%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fh,.fv,.beam,.impact{animation:none!important}.impact{opacity:1}}
+.fight .pa,.fight .ga,.fight .va,.fight .vb{transform-box:view-box}
+.fight .pa{transform-origin:80px 82px;animation:punch 1.8s ease-in-out infinite}
+.fight .ga{transform-origin:40px 82px;animation:guard 1.8s ease-in-out infinite}
+.fight .va{transform-origin:36px 82px;animation:claw 1.8s ease-in-out infinite}
+.fight .vb{transform-origin:84px 82px;animation:flinch 1.8s ease-in-out infinite}
+@keyframes punch{0%,18%{transform:translate(-14px,8px) rotate(38deg) scaleX(.6)}30%,62%{transform:none}78%,100%{transform:translate(-14px,8px) rotate(38deg) scaleX(.6)}}
+@keyframes guard{0%,6%{transform:none}12%,22%{transform:rotate(-28deg) translate(4px,-2px)}32%,100%{transform:none}}
+@keyframes claw{0%{transform:rotate(55deg)}10%{transform:rotate(-8deg)}20%{transform:rotate(4deg)}34%{transform:rotate(10deg)}42%,70%{transform:rotate(78deg)}100%{transform:rotate(55deg)}}
+@keyframes flinch{0%,32%{transform:none}40%,72%{transform:rotate(-34deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.fight .pa,.fight .ga,.fight .va,.fight .vb{animation:none!important}}
+</style>
+</body></html>
