@@ -35,7 +35,11 @@ button{font:700 15px/1.2 "Comic Neue",system-ui,sans-serif;cursor:pointer;min-he
 .front .pg{right:16px}.back .pg{left:16px}
 .edge{position:absolute;top:4px;height:632px;background:repeating-linear-gradient(90deg,#f3eee0 0 1px,#cfc8b4 1px 2px);border:1px solid #000;transition:width .9s}
 .edge.r{left:calc(100% - 2px);border-radius:0 6px 6px 0}.edge.l{right:calc(100% - 2px);border-radius:6px 0 0 6px}
-.hint{color:#cfd6ff;font-weight:400;font-size:13px;text-align:center;padding:0 12px 10px}
+.hint{color:#cfd6ff;font-weight:400;font-size:13px;text-align:center;padding:0 12px 10px;margin:0;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.auto{width:min(440px,90vw)}
+.tb{height:5px;background:#ffffff22;border-radius:3px;overflow:hidden;margin:0 auto 8px}
+#tbar{display:block;height:100%;width:0;background:var(--yel)}
+#auto{min-height:36px;background:var(--yel);border:2px solid #000;padding:0 12px;font-size:13px;box-shadow:2px 2px 0 var(--red)}
 @media (prefers-reduced-motion:reduce){.leaf,#wrap,.edge{transition:none!important}*{animation:none!important}}
 
 /* page parts */
@@ -83,7 +87,7 @@ p{margin:0}
 <header class="top"><h1>Captain Medallion #1</h1><button id="plain">Normal version</button></header>
 <div id="stage" aria-roledescription="comic book"><div id="wrap"><div class="edge l" id="el"></div><div class="edge r" id="er"></div><div id="book"></div></div></div>
 <nav class="ctr" aria-label="Turn pages"><button id="prev" aria-label="Previous page">◀ Back</button><span id="count" aria-live="polite"></span><button id="next" aria-label="Next page">Turn ▶</button></nav>
-<p class="hint">Tap a page, swipe, or use the arrow keys to turn.</p>
+<div class="auto"><div class="tb"><i id="tbar"></i></div><p class="hint"><button id="auto" aria-pressed="true">⏸ Pause</button></p></div>
 </div>
 <main id="cvp" hidden><div>
 <button class="btn" id="back">Back to the comic book</button>
@@ -342,18 +346,30 @@ function render(stagger){
  const vis=two?[2*s-1,2*s]:[f];
  faces.forEach(x=>{const v=vis.includes(+x.dataset.f);x.inert=!v;x.setAttribute('aria-hidden',!v)});
  $('count').textContent=two?(s===0?'Cover':s===N?'Back cover':`Pages ${2*s-1}–${2*s} of 24`):(f===0?'Cover':f===25?'Back cover':`Page ${f} of 24`);
- $('prev').disabled=f===0;$('next').disabled=two?s===N:f===25;
+ $('prev').disabled=f===0;if(typeof schedule==='function')schedule();$('next').disabled=two?s===N:f===25;
 }
 const next=()=>{if(two){const s=sOf(f);if(s<N)f=Math.min(25,2*(s+1)-1)}else if(f<25)f++;render()};
 const prev=()=>{if(two){const s=sOf(f);if(s>0)f=s-1===0?0:2*(s-1)-1}else if(f>0)f--;render()};
 const goTo=t=>{f=t;render(true)};
 function fit(){
  const W=innerWidth,H=innerHeight;two=W>=860;
- const avH=Math.max(300,H-150),avW=W-(two?40:20);
+ const avH=Math.max(300,H-200),avW=W-(two?40:20);
  k=Math.min(avW/(two?880:440),avH/640,1.35);
  const st=$('stage');st.classList.toggle('one',!two);st.style.width=(two?880:440)*k+'px';st.style.height=640*k+'px';render();
 }
 addEventListener('resize',fit);
+const AUTO_MS=15000;let auto=!rm,hold=false,timer=null;
+function setBar(run){const b=$('tbar');b.style.transition='none';b.style.width='0';if(run){void b.offsetWidth;b.style.transition=`width ${AUTO_MS}ms linear`;b.style.width='100%'}}
+function schedule(){clearTimeout(timer);const on=auto&&!hold&&!document.hidden&&$('cvp').hidden;setBar(on);if(!on)return;
+ timer=setTimeout(()=>{const end=two?sOf(f)===N:f===25;end?goTo(0):next()},AUTO_MS)}
+function setAuto(v){auto=v;const b=$('auto');b.setAttribute('aria-pressed',v);b.textContent=v?'⏸ Pause':'▶ Play';schedule()}
+$('auto').onclick=()=>setAuto(!auto);
+$('stage').addEventListener('mouseenter',()=>{hold=true;schedule()});
+$('stage').addEventListener('mouseleave',()=>{hold=false;schedule()});
+$('stage').addEventListener('focusin',()=>{hold=true;schedule()});
+$('stage').addEventListener('focusout',()=>{hold=false;schedule()});
+document.addEventListener('visibilitychange',schedule);
+
 $('next').onclick=next;$('prev').onclick=prev;
 addEventListener('keydown',e=>{if(!$('cvp').hidden)return;if(e.target.closest&&e.target.closest('input,textarea'))return;
  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();next()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}
@@ -375,10 +391,10 @@ if(!rm)$('stage').addEventListener('pointermove',e=>{if(!two||e.pointerType!=='m
 // résumé view
 $('list').innerHTML=P.map(o=>`<h3>${esc(o.n)} (${esc(o.w)})</h3><p class="meta">${esc(o.t.join(', '))}</p><p>${esc(o.d)} ${esc(o.me)}${o.r?' Result: '+esc(o.r)+'.':''}${o.rd?' '+esc(o.rd):''}</p>`).join('');
 $('skl').innerHTML=S.map(([,a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
-const route=()=>{const cv=location.hash==='#resume';$('cvp').hidden=!cv;$('app').hidden=cv;if(cv){scrollTo(0,0);$('back').focus()}else fit()};
+const route=()=>{const cv=location.hash==='#resume';$('cvp').hidden=!cv;$('app').hidden=cv;if(cv){scrollTo(0,0);$('back').focus();if(typeof schedule==='function')schedule()}else fit()};
 $('plain').onclick=()=>{location.hash='resume'};
 $('back').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);route();$('plain').focus()};
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',route);route();setAuto(auto);
 }
 </script>
 <style>
