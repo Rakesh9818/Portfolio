@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Captain Medallion 3D comic book</title>
 <meta name="claude:search" content="A 3D comic book portfolio for a data and AI engineer. Visitors turn real 3D pages through a superhero comic: a cover, an origin story, eight two-page mission spreads where original heroes beat data villains, powers, and a contact page. Includes a plain résumé view. Also known as a flipbook portfolio or page-turning comic portfolio.">
 <meta name="description" content="Rakesh Kandibanda, AI/ML & Data Engineer. A page-turning 3D comic book portfolio of data engineering, AI and machine learning projects.">
@@ -14,7 +14,7 @@ button{font:700 15px/1.2 "Comic Neue",system-ui,sans-serif;cursor:pointer;min-he
 :focus-visible{outline:4px solid var(--yel);outline-offset:3px}
 [hidden]{display:none!important}
 .dots{background-image:radial-gradient(#0002 1.2px,transparent 1.4px);background-size:8px 8px}
-#app{min-height:100%;width:100%;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+#app{min-height:100%;min-height:100dvh;width:100%;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;color:#fff}
 .top h1{font-size:clamp(18px,5vw,22px);white-space:nowrap;color:var(--yel);-webkit-text-stroke:1px #000;text-shadow:2px 2px 0 #000}
 .top button,.ctr button{white-space:nowrap;background:#fff;border:3px solid #000;padding:0 14px;box-shadow:3px 3px 0 var(--red)}
@@ -41,6 +41,29 @@ button{font:700 15px/1.2 "Comic Neue",system-ui,sans-serif;cursor:pointer;min-he
 #tbar{display:block;height:100%;width:0;background:var(--yel)}
 #auto{min-height:36px;background:var(--yel);border:2px solid #000;padding:0 12px;font-size:13px;box-shadow:2px 2px 0 var(--red)}
 @media (prefers-reduced-motion:reduce){.leaf,#wrap,.edge{transition:none!important}*{animation:none!important}}
+#stage{touch-action:pan-y}
+/* tablets and small laptops */
+@media (max-width:900px){.top{padding:6px 12px}.ctr{padding:8px}}
+/* small phones */
+@media (max-width:380px){.top h1{font-size:16px}.top button,.ctr button{padding:0 10px;font-size:14px}#count{font-size:17px;min-width:5.5em}}
+/* short screens (phones held sideways, small laptop windows): controls float over the edges */
+@media (max-height:560px){
+ #app{justify-content:center}
+ .top{position:fixed;top:0;left:0;right:0;z-index:20;padding:6px 10px;background:none;justify-content:flex-end;pointer-events:none}
+ .top h1{display:none}
+ .top button{pointer-events:auto;min-height:34px;font-size:13px;padding:0 10px}
+ .ctr{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);z-index:20;justify-content:space-between;padding:0 8px;pointer-events:none}
+ .ctr button{pointer-events:auto;min-height:40px;font-size:14px;padding:0 10px}
+ #count{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .auto{position:fixed;right:8px;bottom:6px;width:auto;z-index:20}
+ .auto .tb{display:none}
+ .hint{padding:0}
+ #auto{min-height:30px}
+}
+#rot{display:none;position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:30;animation:rotout .6s 4s forwards;background:var(--yel);border:2px solid #000;padding:4px 10px;font-size:13px;box-shadow:2px 2px 0 #000}
+@media (max-height:460px) and (orientation:landscape) and (pointer:coarse){#rot{display:block}}
+@keyframes rotout{to{opacity:0;visibility:hidden}}
+
 
 /* page parts */
 .band{margin:-20px -22px 0;padding:10px 22px;border-bottom:3px solid #000;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--c,var(--yel))}
@@ -83,6 +106,7 @@ p{margin:0}
 @media(max-width:560px){#cvp dl{grid-template-columns:minmax(0,1fr)}#cvp dd{margin-bottom:8px}}
 </style>
 </head><body>
+<p id="rot" aria-hidden="true">Turn your phone upright for a bigger view</p>
 <div id="app">
 <header class="top"><h1>Captain Medallion #1</h1><button id="plain">Normal version</button></header>
 <div id="stage" aria-roledescription="comic book"><div id="wrap"><div class="edge l" id="el"></div><div class="edge r" id="er"></div><div id="book"></div></div></div>
@@ -352,12 +376,16 @@ const next=()=>{if(two){const s=sOf(f);if(s<N)f=Math.min(25,2*(s+1)-1)}else if(f
 const prev=()=>{if(two){const s=sOf(f);if(s>0)f=s-1===0?0:2*(s-1)-1}else if(f>0)f--;render()};
 const goTo=t=>{f=t;render(true)};
 function fit(){
- const W=innerWidth,H=innerHeight;two=W>=860;
- const avH=Math.max(300,H-200),avW=W-(two?40:20);
- k=Math.min(avW/(two?880:440),avH/640,1.35);
+ const vv=window.visualViewport,W=vv?vv.width:innerWidth,H=vv?vv.height:innerHeight;
+ const flow=el=>{const cs=getComputedStyle(el);return cs.position==='fixed'||cs.display==='none'?0:el.offsetHeight+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom)};
+ const chrome=['.top','.ctr','.auto'].reduce((t,q)=>t+flow(document.querySelector(q)),0);
+ const avH=Math.max(200,H-chrome-12),avW=W-16;
+ const k2=Math.min((avW-24)/880,avH/640),k1=Math.min(avW/440,avH/640);
+ two=W>=560&&k2>=k1*.82;
+ k=Math.min(two?k2:k1,W>1600?1.7:1.45);
  const st=$('stage');st.classList.toggle('one',!two);st.style.width=(two?880:440)*k+'px';st.style.height=640*k+'px';render();
 }
-addEventListener('resize',fit);
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 const AUTO_MS=15000;let auto=!rm,hold=false,timer=null;
 function setBar(run){const b=$('tbar');b.style.transition='none';b.style.width='0';if(run){void b.offsetWidth;b.style.transition=`width ${AUTO_MS}ms linear`;b.style.width='100%'}}
 function schedule(){clearTimeout(timer);const on=auto&&!hold&&!document.hidden&&$('cvp').hidden;setBar(on);if(!on)return;
